@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Crop Price Prediction</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #2E7D32;
+            --secondary-color: #388E3C;
+            --accent-color: #FDD835;
+            --bg-gradient-start: #81C784;
+            --bg-gradient-end: #C8E6C9;
+        }
+
+        body {
+            background: linear-gradient(135deg, var(--bg-gradient-start) 0%, var(--bg-gradient-end) 100%);
+            min-height: 100vh;
+            color: #1B5E20;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+            padding: 20px 0;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 50px;
+            padding: 30px;
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 15px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 20px;
+            color: var(--primary-color);
+        }
+
+        .header p {
+            font-size: 1.2em;
+            color: #33691E;
+        }
+
+        .feature-box {
+            background: rgba(255, 255, 255, 0.9);
+            padding: 30px;
+            border-radius: 15px;
+            text-align: center;
+            transition: all 0.3s ease;
+            height: 100%;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            border: 2px solid transparent;
+        }
+
+        .feature-box:hover {
+            transform: translateY(-5px);
+            border-color: var(--accent-color);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .feature-box i {
+            font-size: 3em;
+            color: var(--primary-color);
+            margin-bottom: 20px;
+            transition: all 0.3s ease;
+        }
+
+        .feature-box:hover i {
+            transform: scale(1.1);
+            color: var(--accent-color);
+        }
+
+        .feature-box h3 {
+            color: var(--primary-color);
+            margin-bottom: 15px;
+        }
+
+        .feature-box p {
+            color: #33691E;
+        }
+
+        .calculator-section {
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 20px;
+            padding: 40px;
+            margin-top: 40px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .calculator-section h2 {
+            color: var(--primary-color);
+            margin-bottom: 30px;
+            text-align: center;
+            font-size: 2em;
+        }
+
+        .form-control, .form-select {
+            background: #FFFFFF;
+            border: 2px solid #A5D6A7;
+            color: #000000 !important;
+            padding: 8px 12px;
+            margin-bottom: 20px;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            font-size: 1rem;
+            font-weight: 400;
+            line-height: 1.5;
+            min-height: 42px;
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        .form-control:focus, .form-select:focus {
+            background: #FFFFFF;
+            border-color: var(--accent-color);
+            box-shadow: 0 0 0 0.25rem rgba(253, 216, 53, 0.25);
+            color: #000000 !important;
+            outline: none;
+            z-index: 2;
+            position: relative;
+        }
+
+        .form-control::placeholder {
+            color: #666666 !important;
+            opacity: 0.8;
+        }
+
+        .form-select option {
+            background-color: #FFFFFF;
+            color: #000000 !important;
+            padding: 10px;
+            font-weight: 500;
+        }
+
+        /* Ensure text color is black in all states and proper functionality */
+        input[type="number"].form-control,
+        input[type="text"].form-control,
+        select.form-select {
+            color: #000000 !important;
+            background-color: #FFFFFF !important;
+            border: 2px solid #A5D6A7 !important;
+            padding: 8px 12px !important;
+            height: auto !important;
+            line-height: normal !important;
+        }
+
+        input[type="number"].form-control:focus,
+        input[type="text"].form-control:focus,
+        select.form-select:focus {
+            color: #000000 !important;
+            background-color: #FFFFFF !important;
+            border-color: var(--accent-color) !important;
+            box-shadow: 0 0 0 0.25rem rgba(253, 216, 53, 0.25) !important;
+        }
+
+        /* Remove any conflicting styles */
+        .form-control:not(:focus):not(:hover),
+        .form-select:not(:focus):not(:hover) {
+            transform: none !important;
+        }
+
+        /* Ensure proper cursor and interaction */
+        .form-control,
+        .form-select {
+            cursor: text;
+            user-select: text;
+            -webkit-user-select: text;
+            -moz-user-select: text;
+            -ms-user-select: text;
+        }
+
+        .form-select {
+            cursor: pointer;
+        }
+
+        /* Helper text styling */
+        .form-text {
+            font-size: 0.875rem;
+            color: #6c757d !important;
+            margin-top: 5px;
+            line-height: 1.4;
+        }
+
+        .form-text i {
+            color: var(--primary-color);
+            margin-right: 5px;
+        }
+
+        .form-label {
+            color: #1B5E20;
+            font-weight: 600;
+            margin-bottom: 10px;
+            font-size: 1.1em;
+            display: block;
+        }
+
+        /* Input field container styling */
+        .mb-4 {
+            margin-bottom: 1.5rem !important;
+        }
+
+        /* Enhanced input styling */
+        .form-control:hover:not(:focus),
+        .form-select:hover:not(:focus) {
+            border-color: var(--secondary-color);
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Disabled state styling */
+        .form-control:disabled,
+        .form-select:disabled {
+            background-color: #f8f9fa;
+            color: #6c757d !important;
+            border-color: #dee2e6;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            border: none;
+            padding: 15px 30px;
+            font-size: 1.1em;
+            border-radius: 10px;
+            transition: all 0.3s ease;
+            width: 100%;
+            text-transform: uppercase;
+            font-weight: 600;
+            letter-spacing: 1px;
+            color: #FFFFFF !important;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-primary:hover {
+            background: linear-gradient(135deg, var(--secondary-color) 0%, var(--primary-color) 100%);
+            transform: translateY(-3px);
+            box-shadow: 0 6px 15px rgba(46, 125, 50, 0.4);
+            color: #FFFFFF !important;
+        }
+
+        .btn-primary:active {
+            transform: translateY(-1px);
+            box-shadow: 0 3px 8px rgba(46, 125, 50, 0.3);
+        }
+
+        .btn-primary:focus {
+            box-shadow: 0 0 0 0.25rem rgba(46, 125, 50, 0.25);
+            color: #FFFFFF !important;
+        }
+
+        .tooltip-container {
+            position: relative;
+            display: inline-block;
+        }
+
+        .tooltip-icon {
+            color: var(--primary-color);
+            margin-left: 5px;
+            cursor: pointer;
+        }
+
+        .tooltiptext {
+            visibility: hidden;
+            background-color: rgba(46, 125, 50, 0.95);
+            color: white;
+            text-align: center;
+            border-radius: 6px;
+            padding: 10px;
+            position: absolute;
+            z-index: 1;
+            bottom: 125%;
+            left: 50%;
+            transform: translateX(-50%);
+            opacity: 0;
+            transition: opacity 0.3s;
+            width: 200px;
+            font-size: 0.9em;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .tooltip-container:hover .tooltiptext {
+            visibility: visible;
+            opacity: 1;
+        }
+
+        /* Additional styling for better UX */
+        .calculator-section {
+            position: relative;
+        }
+
+        .calculator-section::before {
+            content: '';
+            position: absolute;
+            top: -2px;
+            left: -2px;
+            right: -2px;
+            bottom: -2px;
+            background: linear-gradient(45deg, var(--accent-color), var(--primary-color), var(--secondary-color));
+            border-radius: 22px;
+            z-index: -1;
+            opacity: 0.1;
+        }
+
+        /* Form validation styling */
+        .form-control:invalid {
+            border-color: #dc3545;
+        }
+
+        .form-control:valid {
+            border-color: #28a745;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 15px;
+            }
+
+            .calculator-section {
+                padding: 25px 20px;
+                margin-top: 30px;
+            }
+
+            .header {
+                padding: 20px;
+                margin-bottom: 30px;
+            }
+
+            .header h1 {
+                font-size: 2em;
+            }
+
+            .header p {
+                font-size: 1em;
+            }
+
+            .feature-box {
+                margin-bottom: 20px;
+                padding: 25px 20px;
+            }
+
+            .feature-box i {
+                font-size: 2.5em;
+            }
+
+            .btn-primary {
+                padding: 12px 25px;
+                font-size: 1em;
+            }
+
+            .form-control, .form-select {
+                padding: 8px 10px;
+                font-size: 1rem;
+                min-height: 44px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .header h1 {
+                font-size: 1.8em;
+            }
+
+            .calculator-section h2 {
+                font-size: 1.6em;
+            }
+
+            .feature-box {
+                padding: 20px 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1><i class="fas fa-seedling"></i>Crop Price Prediction</h1>
+            <p>Predict prices for ANY crop, ANY location, ANY year, ANY rainfall - completely unlimited!</p>
+            <div class="row mt-3">
+                <div class="col-md-3 text-center">
+                    <i class="fas fa-globe-americas fa-2x text-primary"></i>
+                    <p class="mt-2"><strong>Any Location</strong><br>(karnataka places)</p>
+                </div>
+                <div class="col-md-3 text-center">
+                    <i class="fas fa-leaf fa-2x text-success"></i>
+                    <p class="mt-2"><strong>Any Crop</strong><br>Fruits, vegetables, grains</p>
+                </div>
+                <div class="col-md-3 text-center">
+                    <i class="fas fa-calendar-alt fa-2x text-info"></i>
+                    <p class="mt-2"><strong>Any Year</strong><br>Past, present, future</p>
+                </div>
+                <div class="col-md-3 text-center">
+                    <i class="fas fa-cloud-rain fa-2x text-primary"></i>
+                    <p class="mt-2"><strong>Any Rainfall</strong><br>0mm to 2000mm+</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="row justify-content-center">
+            <div class="col-md-6">
+                <div class="feature-box">
+                    <i class="fas fa-chart-line"></i>
+                    <h3>Price Analysis</h3>
+                    <p>Advanced algorithms to predict crop prices with high accuracy</p>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <a href="{{ url_for('weather') }}" class="text-decoration-none">
+                    <div class="feature-box">
+                        <i class="fas fa-cloud-rain"></i>
+                        <h3>Weather Impact</h3>
+                        <p>See how weather affects crop prices in your region</p>
+                    </div>
+                </a>
+            </div>
+        </div>
+
+        <div class="calculator-section">
+            <h2><i class="fas fa-robot"></i> AI-Powered crop Price Predictor</h2>
+            <p class="text-center text-muted mb-4">
+                <i class="fas fa-infinity"></i> <strong>No Limits!</strong> Enter any crop, location, year, rainfall, and month combination
+            </p>
+            <form action="/predict" method="POST">
+                <div class="mb-4">
+                    <label for="place" class="form-label">
+                        Market Location
+                        <span class="tooltip-container">
+                            <i class="fas fa-info-circle tooltip-icon"></i>
+                            <span class="tooltiptext">Select from 85+ Karnataka locations in the dropdown</span>
+                        </span>
+                    </label>
+                    <input type="text" class="form-control" id="place" name="place" required
+                           placeholder="Enter Karnataka location (e.g., Bangalore, Mysore, Hubli, etc.)"
+                           list="place_suggestions">
+                    <datalist id="place_suggestions">
+                        <option value="Bangalore">Bangalore</option>
+                        <option value="Mysore">Mysore</option>
+                        <option value="Hubli">Hubli</option>
+                        <option value="Mangalore">Mangalore</option>
+                        <option value="Belgaum">Belgaum</option>
+                        <option value="Davangere">Davangere</option>
+                        <option value="Ballari">Ballari</option>
+                        <option value="Gulbarga">Gulbarga</option>
+                        <option value="Bijapur">Bijapur</option>
+                        <option value="Shimoga">Shimoga</option>
+                        <option value="Tumkur">Tumkur</option>
+                        <option value="Raichur">Raichur</option>
+                        <option value="Hassan">Hassan</option>
+                        <option value="Mandya">Mandya</option>
+                        <option value="Chitradurga">Chitradurga</option>
+                        <option value="Udupi">Udupi</option>
+                        <option value="Chikmagalur">Chikmagalur</option>
+                        <option value="Bagalkot">Bagalkot</option>
+                        <option value="Hospet">Hospet</option>
+                        <option value="Bidar">Bidar</option>
+                        <option value="Chikballapur">Chikballapur</option>
+                        <option value="Kolar">Kolar</option>
+                        <option value="Gadag">Gadag</option>
+                        <option value="Haveri">Haveri</option>
+                        <option value="Karwar">Karwar</option>
+                        <option value="Koppal">Koppal</option>
+                        <option value="Yadgir">Yadgir</option>
+                        <option value="Kodagu">Kodagu</option>
+                        <option value="Ramanagara">Ramanagara</option>
+                        <option value="Sirsi">Sirsi</option>
+                        <option value="Dharwad">Dharwad</option>
+                        <option value="Chamarajanagar">Chamarajanagar</option>
+                        <option value="Bhadravati">Bhadravati</option>
+                        <option value="Madikeri">Madikeri</option>
+                        <option value="Sakleshpur">Sakleshpur</option>
+                        <option value="Tiptur">Tiptur</option>
+                        <option value="Sira">Sira</option>
+                        <option value="Doddaballapur">Doddaballapur</option>
+                        <option value="Kanakapura">Kanakapura</option>
+                        <option value="Malur">Malur</option>
+                        <option value="Hunsur">Hunsur</option>
+                        <option value="Kollegal">Kollegal</option>
+                        <option value="Arsikere">Arsikere</option>
+                        <option value="Nanjangud">Nanjangud</option>
+                        <option value="Muddebihal">Muddebihal</option>
+                        <option value="Athani">Athani</option>
+                        <option value="Gokak">Gokak</option>
+                        <option value="Ilkal">Ilkal</option>
+                        <option value="Jamkhandi">Jamkhandi</option>
+                        <option value="Ramdurg">Ramdurg</option>
+                        <option value="Saundatti">Saundatti</option>
+                        <option value="Banavasi">Banavasi</option>
+                        <option value="Basavana Bagewadi">Basavana Bagewadi</option>
+                        <option value="Kundapur">Kundapur</option>
+                        <option value="Ankola">Ankola</option>
+                        <option value="Byndoor">Byndoor</option>
+                        <option value="Siruguppa">Siruguppa</option>
+                        <option value="Sindhanur">Sindhanur</option>
+                        <option value="Pavagada">Pavagada</option>
+                        <option value="Chintamani">Chintamani</option>
+                        <option value="Mulbagal">Mulbagal</option>
+                        <option value="Kundgol">Kundgol</option>
+                        <option value="Nargund">Nargund</option>
+                        <option value="Ron">Ron</option>
+                        <option value="Yellapur">Yellapur</option>
+                        <option value="Shiggaon">Shiggaon</option>
+                        <option value="Savanur">Savanur</option>
+                        <option value="Hangal">Hangal</option>
+                        <option value="Terdal">Terdal</option>
+                        <option value="Mudhol">Mudhol</option>
+                        <option value="Navalgund">Navalgund</option>
+                        <option value="Harapanahalli">Harapanahalli</option>
+                        <option value="Sandur">Sandur</option>
+                        <option value="Mudalgi">Mudalgi</option>
+                        <option value="Gokarna">Gokarna</option>
+                        <option value="Honnavar">Honnavar</option>
+                        <option value="Siddapura">Siddapura</option>
+                        <option value="Dandeli">Dandeli</option>
+                        <option value="Kalghatgi">Kalghatgi</option>
+                        <option value="Haliyal">Haliyal</option>
+                        <option value="Mundgod">Mundgod</option>
+                        <option value="Kumta">Kumta</option>
+                        <option value="Karkala">Karkala</option>
+                        <option value="Kundapura">Kundapura</option>
+                        <option value="Bhatkal">Bhatkal</option>
+                        <option value="Hebri">Hebri</option>
+                        <option value="Padubidri">Padubidri</option>
+                        <option value="Surathkal">Surathkal</option>
+                        <option value="Shivamogga">Shivamogga</option>
+                        <option value="Tirthahalli">Tirthahalli</option>
+                        <option value="Bhadravathi">Bhadravathi</option>
+                    </datalist>
+                    <small class="form-text text-muted">
+                        <i class="fas fa-map-marker-alt"></i> Enter any Karnataka location from the dropdown suggestions
+                    </small>
+                </div>
+
+                <div class="mb-4">
+                    <label for="month" class="form-label">
+                        Month
+                        <span class="tooltip-container">
+                            <i class="fas fa-info-circle tooltip-icon"></i>
+                            <span class="tooltiptext">Select the month for prediction</span>
+                        </span>
+                    </label>
+                    <select class="form-select" id="month" name="month" required>
+                        <option value="">-- Select Month --</option>
+                        <option value="1">January</option>
+                        <option value="2">February</option>
+                        <option value="3">March</option>
+                        <option value="4">April</option>
+                        <option value="5">May</option>
+                        <option value="6">June</option>
+                        <option value="7">July</option>
+                        <option value="8">August</option>
+                        <option value="9">September</option>
+                        <option value="10">October</option>
+                        <option value="11">November</option>
+                        <option value="12">December</option>
+                    </select>
+                    <small class="form-text text-muted">
+                        <i class="fas fa-calendar"></i> Select any month
+                    </small>
+                </div>
+
+                <div class="mb-4">
+                    <label for="crop" class="form-label">
+                        Crop Type
+                        <span class="tooltip-container">
+                            <i class="fas fa-info-circle tooltip-icon"></i>
+                            <span class="tooltiptext">Select from 8 crops available in the dataset</span>
+                        </span>
+                    </label>
+                    <input type="text" class="form-control" id="crop" name="crop" required
+                           placeholder="Enter crop (e.g., WHEAT, RICE, COTTON, MAIZE, etc.)"
+                           list="crop_suggestions">
+                    <datalist id="crop_suggestions">
+                        <option value="WHEAT">WHEAT</option>
+                        <option value="RICE">RICE</option>
+                        <option value="MOONG">MOONG</option>
+                        <option value="ARHAR">ARHAR</option>
+                        <option value="GROUNDNUT">GROUNDNUT</option>
+                        <option value="SUGARCANE">SUGARCANE</option>
+                        <option value="MAIZE">MAIZE</option>
+                        <option value="COTTON">COTTON</option>
+                    </datalist>
+                    <small class="form-text text-muted">
+                        <i class="fas fa-seedling"></i> Select from 8 crops in dataset: WHEAT, RICE, MOONG, ARHAR, GROUNDNUT, SUGARCANE, MAIZE, COTTON
+                    </small>
+                </div>
+
+                <div class="mb-4">
+                    <label for="year" class="form-label">
+                        Year
+                        <span class="tooltip-container">
+                            <i class="fas fa-info-circle tooltip-icon"></i>
+                            <span class="tooltiptext">Enter any year for prediction</span>
+                        </span>
+                    </label>
+                    <input type="number" class="form-control" id="year" name="year" required
+                           min="2000" max="2030" value="2024" placeholder="Enter year (e.g., 2024)">
+                    <small class="form-text text-muted">
+                        <i class="fas fa-calendar-alt"></i> Enter any year from 2000 to 2030
+                    </small>
+                </div>
+
+                <div class="mb-4">
+                    <label for="rainfall" class="form-label">
+                        Rainfall (mm)
+                        <span class="tooltip-container">
+                            <i class="fas fa-info-circle tooltip-icon"></i>
+                            <span class="tooltiptext">Enter expected rainfall in millimeters</span>
+                        </span>
+                    </label>
+                    <input type="number" class="form-control" id="rainfall" name="rainfall" required
+                           step="0.1" min="0" max="2000" placeholder="Enter rainfall in mm (e.g., 650)">
+                    <small class="form-text text-muted">
+                        <i class="fas fa-cloud-rain"></i> Enter any rainfall amount (0-2000mm). Typical range: 500-840mm
+                    </small>
+                </div>
+
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-calculator"></i> Calculate Price
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
